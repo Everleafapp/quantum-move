@@ -7,3 +7,5 @@ export { buildSolanaTransfer, BASE_FEE_LAMPORTS, RENT_EXEMPT_MIN, SYSTEM_PROGRAM
 export { buildStarknetMove, transferCall, STRK, ETH, DEFAULT_STRK_RESERVE, type StarknetCall, type StarknetUnsignedMove } from "./starknet.js";
 export { rlpEncode, type RlpItem } from "./rlp.js";
 export { formatUnits, bytesToHex, hexToBytes } from "./hex.js";
+export { guardDestination, LEAF_VAULT_EVM_CHAINS, NO_VAULT_EVM_CHAINS, LEAF_VAULT_SOLANA_PROGRAMS, STATIC_GUARD_MESSAGES, DEFAULT_KIND, type DestinationKind, type GuardLevel, type GuardVerdict, type StaticGuardCode } from "./guard.js";
+export { buildSafeBatch, safeBatchChecksum, serializeForChecksum, type SafeBatchFile, type SafeBatchInput, type SafeBatchTransaction } from "./safe.js";

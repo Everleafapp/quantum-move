@@ -46,7 +46,8 @@ export async function scanAll(inputs: readonly string[], o: ScanAllOptions = {})
   return { positions: [...btc?.positions ?? [], ...evm.flat(), ...sol.flat(), ...sn], bitcoinReport: btc?.report ?? null, unknown };
 }
 
-export { scanStarknet, starknetBalances, selector, STARKNET_RPCS, type StarknetScanOptions } from "./starknet.js";
+export { scanStarknet, starknetBalances, starknetPosition, STARKNET_RPCS, type StarknetScanOptions } from "./starknet.js";
+export { checkPlanDestinations, type LiveGuardOptions } from "./guard.js";
 export { evmPositions, solanaPositions } from "./evm-solana.js";
 export { bitcoinAudit, bitcoinPsbts, type BitcoinOptions } from "./bitcoin.js";
 export { buildUnsigned, type BuildOptions } from "./build.js";
