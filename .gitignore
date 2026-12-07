@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+*.log
+.DS_Store
+.env
+.env.*
+# Plans can name your addresses; keep them out of the repo.
+plans/
+*.psbt
