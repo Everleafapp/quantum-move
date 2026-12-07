@@ -12,16 +12,17 @@
  * Nothing here signs or sends. Each step names the destination and, once a builder has run, carries an unsigned
  * payload for the user's own wallet.
  */
-import type { Destinations, Family, MoveStep, Plan, Position, Priority } from "./types.js";
+import type { Destinations, Family, MoveStep, Plan, Position, Priority, StepGuard } from "./types.js";
 import { isEvmAddress, isSolanaAddress, isStarknetAddress, normalizeStarknet } from "./detect.js";
+import { guardDestination } from "./guard.js";
 
 const FAMILY_ORDER: Family[] = ["bitcoin", "evm", "solana", "starknet"];
 const RANK: Record<string, number> = { exposed: 0, hidden: 1, contract: 2 };
 const PRIORITY: Record<string, Priority> = { exposed: "now", hidden: "soon", contract: "check" };
 
 const SAFE_PLACE: Record<Family, string> = {
-  evm: "a Leaf Vault (hash-based one-time keys)",
-  solana: "a Leaf Vault on Solana",
+  evm: "a Leaf Vault (hash-based one-time keys) on a chain where its factory is deployed",
+  solana: "a wallet of your own and --dest-kind solana=address (the Solana Leaf Vault is not deployed on any cluster yet, so a vault address is refused; a Solana address is still an ed25519 key)",
   bitcoin: "fresh never-used addresses from your own wallet (BIP-360 addresses once that is active on Bitcoin)",
   starknet: "a Starknet leaf account (hash-based signer)",
 };
@@ -61,6 +62,13 @@ function destinationFor(p: Position, d: Destinations, warnings: string[]): strin
   }
 }
 
+/** The static guard for a step's destination; Bitcoin destinations are the user's own fresh addresses (no guard). */
+function guardFor(p: Position, to: string, d: Destinations): StepGuard | undefined {
+  if (p.family === "bitcoin") return undefined;
+  const v = guardDestination(p.family, p.chain, to, d.kinds?.[p.family]);
+  return { level: v.level, code: v.code, message: v.message, source: "static" };
+}
+
 function why(p: Position): string {
   if (p.status === "exposed") return `${p.reason} Move it before anything else.`;
   if (p.status === "hidden") {
@@ -73,6 +81,8 @@ function why(p: Position): string {
 
 export interface PlanOptions {
   now?: number;
+  /** EVM addresses that are your own Safe multisigs: their "check" steps get a destination and a Safe batch. */
+  safes?: readonly string[];
 }
 
 export function planMoves(positions: readonly Position[], destinations: Destinations = {}, o: PlanOptions = {}): Plan {
@@ -106,14 +116,26 @@ export function planMoves(positions: readonly Position[], destinations: Destinat
   });
 
   const missing = new Set<Family>();
+  const refused: Plan["refused"] = [];
+  const safes = new Set((o.safes ?? []).map((a) => a.toLowerCase()));
   const steps: MoveStep[] = todo.map(({ p }, n) => {
-    const contract = p.status === "contract";
-    const to = contract ? null : destinationFor(p, destinations, warnings);
+    const viaSafe = p.status === "contract" && p.family === "evm" && safes.has(p.address.toLowerCase());
+    const contract = p.status === "contract" && !viaSafe;
+    const wanted = contract ? null : destinationFor(p, destinations, warnings);
+    const guard = wanted ? guardFor(p, wanted, destinations) : undefined;
+    const to = guard?.level === "refuse" ? null : wanted;
     const notes: string[] = [];
-    if (!contract && !to) {
+    if (guard?.level === "refuse") {
+      notes.push(`Destination refused (${guard.code}): ${guard.message}`);
+      if (!refused.some((r) => r.family === p.family && r.chain === p.chain)) refused.push({ family: p.family, chain: p.chain, to: wanted!, code: guard.code, message: guard.message });
+    } else if (guard?.level === "warn") {
+      notes.push(`${guard.code}: ${guard.message}`);
+    }
+    if (!contract && !to && !guard) {
       missing.add(p.family);
       notes.push(`No destination yet: add ${FLAG[p.family]} with ${SAFE_PLACE[p.family]}.`);
     }
+    if (viaSafe) notes.push("Your Safe: import the Transaction Builder file in the Safe app; its owners review and sign it there.");
     if (!contract && p.family === "evm") notes.push("This moves the native coin. Move tokens (ERC-20, NFTs) from the same address too, in the same session.");
     if (!contract && p.family === "solana") notes.push("This moves SOL. Move SPL tokens from the same address too, in the same session.");
     if (!contract && p.family === "starknet") notes.push("A little STRK stays behind to pay the fee.");
@@ -126,11 +148,14 @@ export function planMoves(positions: readonly Position[], destinations: Destinat
       from: p.address,
       to,
       holdings: p.holdings.filter((h) => h.amount > 0n),
-      why: why(p),
+      why: viaSafe ? `${p.reason} You named it as your Safe: its owners' keys control it, so move its balance with a Safe transaction they sign, and check whether those owner keys are exposed.` : why(p),
       action: contract ? "manual" : to ? "sign" : "none",
       notes,
+      ...(viaSafe ? { viaSafe: true } : {}),
+      ...(guard ? { guard } : {}),
     };
   });
   for (const f of missing) warnings.push(`No ${f} destination given (${FLAG[f]}): those steps have no transaction yet.`);
-  return { steps, skipped, warnings, createdAt: o.now ?? Date.now() };
+  for (const r of refused) warnings.push(`Refused ${r.to} on ${r.chain} (${r.code}): ${r.message}`);
+  return { steps, skipped, warnings, refused, createdAt: o.now ?? Date.now() };
 }

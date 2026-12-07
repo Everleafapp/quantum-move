@@ -30,8 +30,9 @@ test("exposed before hidden before contracts; vaults and empty skipped; unread w
     { evm: VAULT },
     { now: 1 },
   );
+  // Ethereum has no Leaf Vault factory: the vault destination is refused there (see guard.test.ts).
   assert.deepEqual(plan.steps.map((s) => [s.chain, s.priority, s.action]), [
-    ["ethereum", "now", "sign"],
+    ["ethereum", "now", "none"],
     ["base", "soon", "sign"],
     ["bsc", "check", "manual"],
   ]);

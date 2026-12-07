@@ -54,6 +54,22 @@ export interface Destinations {
   bitcoin?: string[];
   /** A Starknet leaf account (hash-based signer). */
   starknet?: string;
+  /**
+   * What each destination is. Default: a Leaf Vault for EVM and Solana, a leaf account for Starknet. "address" means an
+   * ordinary wallet address of your own: allowed, with a warning that it is not hash-based. A Leaf Vault is refused
+   * on chains without the factory (EVM) or program (Solana).
+   */
+  kinds?: Partial<Record<"evm" | "solana" | "starknet", "leaf-vault" | "leaf-account" | "address">>;
+}
+
+/** The destination guard's verdict for a step (see src/core/guard.ts). */
+export interface StepGuard {
+  level: "ok" | "warn" | "refuse";
+  /** A quantum-kit guard code, for example NO_VAULT_FACTORY. */
+  code: string;
+  message: string;
+  /** "static" (no network) or "live" (read from the chain). */
+  source: "static" | "live";
 }
 
 export type Priority = "now" | "soon" | "check" | "none";
@@ -73,8 +89,12 @@ export interface MoveStep {
   why: string;
   /** What the user does: sign the unsigned payload in their wallet, or a manual check. */
   action: "sign" | "manual" | "none";
+  /** The source is a Safe you named (PlanOptions.safes): the payload is a Transaction Builder batch for its owners. */
+  viaSafe?: boolean;
   /** Notes for this step (fee reserve, token transfers to do by hand, ...). */
   notes: string[];
+  /** The destination guard's verdict, when a destination was given. A refused step has no destination. */
+  guard?: StepGuard;
   /** Filled in by a builder once chain data (fees, nonce, blockhash, UTXOs) is known. Never signed. */
   unsigned?: UnsignedPayload;
 }
@@ -84,6 +104,7 @@ export type UnsignedPayload =
   | { kind: "solana-legacy"; transaction: string; message: string; recentBlockhash: string }
   | { kind: "starknet-calls"; calls: { contractAddress: string; entrypoint: string; calldata: string[] }[] }
   | { kind: "bitcoin-psbt"; psbts: string[] }
+  | { kind: "safe-tx-builder"; batch: import("./safe.js").SafeBatchFile }
   | { kind: "too-small"; reason: string };
 
 export interface Plan {
@@ -91,5 +112,7 @@ export interface Plan {
   /** Positions that need nothing (empty, already in a vault). */
   skipped: { address: string; chain: string; status: Status; reason: string }[];
   warnings: string[];
+  /** Destinations the guard refused, one entry per family and chain. */
+  refused: { family: Family; chain: string; to: string; code: string; message: string }[];
   createdAt: number;
 }
