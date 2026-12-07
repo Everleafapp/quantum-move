@@ -75,7 +75,16 @@ export interface MoveStep {
   action: "sign" | "manual" | "none";
   /** Notes for this step (fee reserve, token transfers to do by hand, ...). */
   notes: string[];
+  /** Filled in by a builder once chain data (fees, nonce, blockhash, UTXOs) is known. Never signed. */
+  unsigned?: UnsignedPayload;
 }
+
+export type UnsignedPayload =
+  | { kind: "evm-eip1559"; request: Record<string, string>; unsignedSerialized: string }
+  | { kind: "solana-legacy"; transaction: string; message: string; recentBlockhash: string }
+  | { kind: "starknet-calls"; calls: { contractAddress: string; entrypoint: string; calldata: string[] }[] }
+  | { kind: "bitcoin-psbt"; psbts: string[] }
+  | { kind: "too-small"; reason: string };
 
 export interface Plan {
   steps: MoveStep[];
