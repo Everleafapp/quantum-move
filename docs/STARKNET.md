@@ -35,4 +35,4 @@ The plan for an exposed Starknet account is one multicall: `transfer` of STRK (m
 default) and ETH to the destination. You paste the calls into your wallet or run them with starknet.js
 (`account.execute(calls)`); nothing is signed by this tool.
 
-Leaf accounts are recognised by their `leaves_left()` view, or by class hashes you list with `--safe-class`.
+Leaf accounts are recognised by their `signer_info()` view (through quantum-kit's scanner), or by class hashes you list with `--safe-class`.
