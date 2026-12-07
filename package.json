@@ -2,7 +2,63 @@
   "name": "@everleaf/quantum-move",
   "version": "0.0.0",
   "private": true,
+  "description": "Find which of your keys are exposed on-chain (EVM, Solana, Bitcoin, Starknet) and plan the moves to safe places, as unsigned transactions and PSBTs.",
+  "keywords": [
+    "post-quantum",
+    "quantum",
+    "exposure",
+    "starknet",
+    "bitcoin",
+    "psbt",
+    "evm",
+    "solana",
+    "unsigned-transactions",
+    "leaf-vault",
+    "everleaf"
+  ],
+  "homepage": "https://github.com/Everleafapp/quantum-move#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Everleafapp/quantum-move.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Everleafapp/quantum-move/issues"
+  },
+  "license": "MIT",
+  "author": "Leaf <leaf@everleaf-app.xyz>",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "quantum-move": "./dist/cli/bin.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "docs"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.test.json && node --test build/test/*.test.js",
+    "clean": "rm -rf dist build",
+    "prepare": "npm run build"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
   "dependencies": {
     "@everleaf/quantum-kit": "github:Everleafapp/quantum-kit#7243f45a392c6a353991467bd3676d13d421363d",
     "@noble/hashes": "2.4.0",
