@@ -6,6 +6,7 @@ import { EVM_CHAINS, SOLANA_RPCS, jsonRpc, type RpcOptions } from "@everleaf/qua
 import { buildEvmTransfer, CONTRACT_RECEIVE_GAS, suggestFees } from "../core/evm.js";
 import { buildSolanaTransfer } from "../core/solana.js";
 import { buildStarknetMove } from "../core/starknet.js";
+import { buildSafeBatch } from "../core/safe.js";
 import type { MoveStep, Plan } from "../core/types.js";
 
 export interface BuildOptions extends RpcOptions {
@@ -65,6 +66,18 @@ function starknetStep(s: MoveStep, o: BuildOptions): void {
   s.unsigned = r.kind === "too-small" ? r : { kind: r.kind, calls: r.calls };
 }
 
+/** A Safe pays gas from the owner who executes, so the whole native balance can move. No network needed. */
+export function safeStep(s: MoveStep, now: number = Date.now()): void {
+  const chain = EVM_CHAINS.find((c) => c.id === s.chain);
+  if (!chain || !s.to) return;
+  const value = s.holdings.reduce((a, h) => a + (h.token ? 0n : h.amount), 0n);
+  if (value <= 0n) {
+    s.unsigned = { kind: "too-small", reason: "The Safe holds no native coin here." };
+    return;
+  }
+  s.unsigned = { kind: "safe-tx-builder", batch: buildSafeBatch({ chainId: chain.chainId, safe: s.from, transfers: [{ to: s.to, value }], createdAt: now }) };
+}
+
 /** Attach unsigned payloads to every signable step (Bitcoin PSBTs are attached by the caller). */
 export async function buildUnsigned(plan: Plan, o: BuildOptions = {}): Promise<Plan> {
   await Promise.all(
@@ -72,7 +85,8 @@ export async function buildUnsigned(plan: Plan, o: BuildOptions = {}): Promise<P
       .filter((s) => s.action === "sign")
       .map(async (s) => {
         try {
-          if (s.family === "evm") await evmStep(s, o);
+          if (s.viaSafe) safeStep(s);
+          else if (s.family === "evm") await evmStep(s, o);
           else if (s.family === "solana") await solanaStep(s, o);
           else if (s.family === "starknet") starknetStep(s, o);
         } catch (e) {
