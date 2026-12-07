@@ -4,7 +4,7 @@ import { buildEvmTransfer, planMoves } from "../dist/core/index.js";
 const positions = [
   { family: "evm", address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", chain: "base", chainName: "Base", chainId: 8453, nonce: 4, status: "exposed", reason: "Sent from here.", holdings: [{ symbol: "ETH", decimals: 18, amount: 10n ** 17n }] },
 ];
-const plan = planMoves(positions, { evm: "0x8a59Bf08A900Cc93e2df97A2Ed43490f5aB96DaF" });
+const plan = planMoves(positions, { evm: "0xabABabABabABabABabABabABabABabABabABabAB" });
 for (const s of plan.steps) console.log(`${s.order}. ${s.priority} ${s.chainName} -> ${s.to}`);
 
 // Fees normally come from the chain (the CLI reads them); fixed here.
