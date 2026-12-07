@@ -1,0 +1,24 @@
+<!doctype html>
+<!--
+  Using the browser-safe core in a page. Build first (npm run build), then serve the repository root with any static
+  server and open /examples/embed.html. The core needs @scure/base in the browser: the import map points to the copy
+  in node_modules.
+-->
+<meta charset="utf-8" />
+<title>quantum-move core in a page</title>
+<script type="importmap">
+  { "imports": { "@scure/base": "/node_modules/@scure/base/index.js" } }
+</script>
+<pre id="out">loading…</pre>
+<script type="module">
+  import { planMoves, formatUnits } from "/dist/core/index.js";
+  // Positions normally come from a scanner (the CLI, or your own API). Here they are typed in.
+  const positions = [
+    { family: "evm", address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", chain: "base", chainName: "Base", status: "exposed", reason: "Sent from here.", holdings: [{ symbol: "ETH", decimals: 18, amount: 10n ** 17n }] },
+    { family: "starknet", address: "0x065c41a6e8f298670e8406d4f717a76ea08cb5c3d2c017232dc03b3e18c9c4db", chain: "starknet", chainName: "Starknet", status: "hidden", reason: "Not deployed yet.", holdings: [{ symbol: "STRK", decimals: 18, amount: 5n * 10n ** 18n }] },
+  ];
+  const plan = planMoves(positions, { evm: "0x8a59Bf08A900Cc93e2df97A2Ed43490f5aB96DaF" });
+  document.getElementById("out").textContent = plan.steps
+    .map((s) => `${s.order}. ${s.priority.toUpperCase()} ${s.chainName}: ${s.holdings.map((h) => formatUnits(h.amount, h.decimals) + " " + h.symbol).join(", ")} -> ${s.to ?? "(no destination)"}\n   ${s.why}`)
+    .join("\n");
+</script>
