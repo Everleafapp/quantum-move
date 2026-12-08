@@ -79,6 +79,24 @@ function why(p: Position): string {
   return `${p.reason} It has no key of its own: check who can control it (owner, admin or upgrade keys) and whether their keys are exposed.`;
 }
 
+/** What the plan says about a Solana address's tokens. */
+function solanaNotes(p: Position): string[] {
+  const tokens = p.holdings.filter((h) => h.solanaToken && h.amount > 0n);
+  if (!tokens.length) return ["This moves SOL. No SPL Token or Token-2022 balances were found here (or the scan skipped them)."];
+  const movable = tokens.filter((h) => h.solanaToken!.movable);
+  const notes = [
+    `Token accounts first (${movable.length} of ${tokens.length} can be moved), then SOL, so the fees are paid before the SOL leaves. Sign the transactions in order.`,
+  ];
+  for (const h of tokens) {
+    const t = h.solanaToken!;
+    for (const w of t.warnings) {
+      if (w.level === "info") continue;
+      notes.push(`${w.level === "block" ? "Not moved" : "Note"}: ${h.symbol} (${t.account}): ${w.message}`);
+    }
+  }
+  return notes;
+}
+
 export interface PlanOptions {
   now?: number;
   /** EVM addresses that are your own Safe multisigs: their "check" steps get a destination and a Safe batch. */
@@ -137,7 +155,7 @@ export function planMoves(positions: readonly Position[], destinations: Destinat
     }
     if (viaSafe) notes.push("Your Safe: import the Transaction Builder file in the Safe app; its owners review and sign it there.");
     if (!contract && p.family === "evm") notes.push("This moves the native coin. Move tokens (ERC-20, NFTs) from the same address too, in the same session.");
-    if (!contract && p.family === "solana") notes.push("This moves SOL. Move SPL tokens from the same address too, in the same session.");
+    if (!contract && p.family === "solana") notes.push(...solanaNotes(p));
     if (!contract && p.family === "starknet") notes.push("A little STRK stays behind to pay the fee.");
     return {
       order: n + 1,

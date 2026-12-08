@@ -21,7 +21,10 @@ export function formatPlan(plan: Plan, files?: Record<number, string>): string {
     out.push(`      ${s.why}`);
     for (const n of s.notes) out.push(`      - ${n}`);
     if (s.unsigned?.kind === "too-small") out.push(`      ! ${s.unsigned.reason}`);
-    else if (s.unsigned) out.push(`      unsigned ${s.unsigned.kind}${files?.[s.order] ? `: ${files[s.order]}` : " (see --json or --out)"}`);
+    else if (s.unsigned) {
+      const n = s.unsigned.kind === "solana-legacy-batch" ? ` (${s.unsigned.transactions.length} transactions, sign them in order)` : "";
+      out.push(`      unsigned ${s.unsigned.kind}${n}${files?.[s.order] ? `: ${files[s.order]}` : " (see --json or --out)"}`);
+    }
   }
   if (plan.skipped.length) {
     out.push("", "Nothing to do:");

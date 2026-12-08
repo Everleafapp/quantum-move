@@ -4,6 +4,27 @@ export { detectFamily, detectSecret, refuseSecrets, SecretRefused, isEvmAddress,
 export { planMoves, type PlanOptions } from "./plan.js";
 export { buildEvmTransfer, suggestFees, CONTRACT_RECEIVE_GAS, type EvmTransferInput, type EvmUnsignedTransfer } from "./evm.js";
 export { buildSolanaTransfer, BASE_FEE_LAMPORTS, RENT_EXEMPT_MIN, SYSTEM_PROGRAM, type SolanaTransferInput, type SolanaUnsignedTransfer } from "./solana.js";
+export {
+  buildSolanaTokenMoves,
+  tokenMovesCost,
+  associatedTokenAddress,
+  findProgramAddress,
+  isOnCurve,
+  compileLegacyMessage,
+  unsignedWire,
+  createIdempotentIx,
+  transferCheckedIx,
+  closeAccountIx,
+  TOKEN_PROGRAM,
+  TOKEN_2022_PROGRAM,
+  ASSOCIATED_TOKEN_PROGRAM,
+  CLASSIC_TX_LIMIT,
+  type TokenMove,
+  type SolanaTokenMovesInput,
+  type SolanaUnsignedTx,
+  type AccountMeta as SolanaAccountMeta,
+  type Instruction as SolanaInstruction,
+} from "./solana-token.js";
 export { buildStarknetMove, transferCall, STRK, ETH, DEFAULT_STRK_RESERVE, type StarknetCall, type StarknetUnsignedMove } from "./starknet.js";
 export { rlpEncode, type RlpItem } from "./rlp.js";
 export { formatUnits, bytesToHex, hexToBytes } from "./hex.js";

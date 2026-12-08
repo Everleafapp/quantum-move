@@ -25,6 +25,27 @@ export interface Holding {
   token?: string;
   /** Optional USD value, used only to order the plan. */
   valueUsd?: number | null;
+  /** Solana tokens (SPL Token or Token-2022): the source account and what the scanner found about it. */
+  solanaToken?: SolanaTokenFacts;
+}
+
+export interface SolanaTokenFacts {
+  program: "spl-token" | "token-2022";
+  /** The source token account. */
+  account: string;
+  /** false when a warning blocks the move (frozen, paused, non-transferable, transfer hook, unreadable mint). */
+  movable: boolean;
+  warnings: { code: string; level: "block" | "warn" | "info"; message: string }[];
+  /** Token-2022 transfer fee for moving the whole amount (0 if none). */
+  transferFee: bigint;
+  /** Wrapped SOL: the account's rent reserve; null for ordinary tokens. */
+  nativeReserve: bigint | null;
+  /** The source account can be closed once emptied (no withheld fees, no other close authority, not confidential). */
+  closable: boolean;
+  /** Bytes a new destination account for this mint takes (for its rent). */
+  newAccountSize?: number;
+  /** New destination accounts for this mint start frozen (Token-2022 default account state). */
+  newAccountsFrozen?: boolean;
 }
 
 export interface Position {
@@ -102,6 +123,12 @@ export interface MoveStep {
 export type UnsignedPayload =
   | { kind: "evm-eip1559"; request: Record<string, string>; unsignedSerialized: string }
   | { kind: "solana-legacy"; transaction: string; message: string; recentBlockhash: string }
+  | {
+      kind: "solana-legacy-batch";
+      /** Sign and send in this order: token moves first, the SOL move last. */
+      transactions: { transaction: string; message: string; purpose: string; bytes: number }[];
+      recentBlockhash: string;
+    }
   | { kind: "starknet-calls"; calls: { contractAddress: string; entrypoint: string; calldata: string[] }[] }
   | { kind: "bitcoin-psbt"; psbts: string[] }
   | { kind: "safe-tx-builder"; batch: import("./safe.js").SafeBatchFile }
