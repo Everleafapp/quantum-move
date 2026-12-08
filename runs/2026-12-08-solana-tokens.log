@@ -1,0 +1,50 @@
+# 2026-12-08T19:40:40Z local solana-test-validator 4.4.2, spl-token-cli 5.7.1
+owner ciNkeTBje8ArPmwDcjDJ8doEDm8y2PaSN76z71RDC7r (throwaway), destination 4Jet2V1QesN9U8pQknS8VNvetYwUpkDU3qGYmJXomUj4 (throwaway)
+scan: A classic: 1000000000 movable []
+scan: wrapped SOL: 497960720 movable [WRAPPED_SOL]
+scan: D transfer fee: 1000000 movable [TRANSFER_FEE]
+scan: C Token-2022 plain: 10000 movable []
+scan: E permanent delegate: 10 movable [PERMANENT_DELEGATE]
+scan: J frozen account: 9 BLOCKED [TOKEN_FROZEN]
+scan: L delegate approved: 8 movable [DELEGATE_SET]
+scan: H confidential transfers allowed: 7 movable [CONFIDENTIAL_MINT]
+scan: K new accounts frozen: 6 movable [NEW_ACCOUNTS_FROZEN]
+scan: B classic, non-associated account: 5 movable []
+scan: I paused: 4 BLOCKED [MINT_PAUSED]
+scan: G transfer hook: 3 BLOCKED [TRANSFER_HOOK]
+scan: F non-transferable: 1 BLOCKED [NON_TRANSFERABLE]
+note: PLAIN_ADDRESS: An ordinary address with a classical key, not a hash-based vault. Its key is exposed once it sends (on Solana, at once: the address is the key).
+note: Token accounts first (9 of 13 can be moved), then SOL, so the fees are paid before the SOL leaves. Sign the transactions in order.
+note: Note: 8Hgk…4wQA (4X4ErsjxQVsVkPvRMBTZcYtRbNdkR8S6CZrAVxvNYV16): The mint charges a transfer fee: moving 1000000 base units costs 5000 of them.
+note: Note: 94Uf…nCZm (FwEoswHpF413nzjMc8NWpjYLNxaovbZ4eRXmHJjpWu51): The mint has a permanent delegate (ciNkeTBje8ArPmwDcjDJ8doEDm8y2PaSN76z71RDC7r) that can move or burn these tokens in any account, including the new one. Moving does not change that.
+note: Not moved: 7iFG…AG6Q (Hczp6TZNbv7Z8EW3S4jJG57AfQxdW7oy6eGDRyfUESjf): This token account is frozen by the mint's freeze authority: nothing can move out until it is thawed.
+note: Note: 9KM3…mXTE (HzzkGW7xkphRzaPjyWVpYczWEjySMc5KbQ3shXxMdJFA): New token accounts for this mint start frozen: a transfer into a new account fails until the issuer thaws it. Use a destination whose account for this mint already exists and is not frozen.
+note: Not moved: 21xh…A4Pi (BzTryQrjLL1jfmzhxFSdrUbLv4d6idLHSF58LqmL1pC7): The mint is paused: transfers fail until its pause authority resumes it.
+note: Not moved: 9M3n…gHGK (7bSgpn3kVwaJoiNAQqKaPvmm3RyAMn26Hsrwc6wMaxfQ): Transfers call a hook program (6wvhWzZ1Jx16tzW9VpqBxWhyYBiwBvXjwveGRSRpViUz) that needs extra accounts this planner does not resolve: move it with a wallet that supports transfer hooks.
+note: Not moved: 5UQa…t5He (63LdUjSgY78c3GME6ZaYVtvjNtRYbJMisorMeMq1FeRY): A non-transferable (soulbound) token: it cannot be moved to another owner.
+note: Not moved: 9KM3…mXTE: the destination has no token account for it yet, and new ones start frozen.
+note: Solana transactions expire about a minute after their blockhash: sign this soon, or build it again.
+note: 7 new token account(s) at the destination: their rent (14497680 lamports) is paid from this address.
+note: 8 emptied token account(s) are closed; their rent goes to the destination.
+sent 1/3 (1113 bytes): move 1000000000 base units of 83iknKBBMmupeHbrnpHeF4PChU9LfxksNWpbvBMfYdpr, close 7UjGrwMXiDyhKTSvKKiXyh8mqqoA6cqeLvcWfcnFSgN6; unwrap 497960720 lamports of wrapped SOL (45T3eecP2KoDXJF662w1aLiu5SJX9XMjTsq3615qwhYL) to the destination; move 1000000 base units of 8HgkC9DTfBKSE3vYbvCCAvdD36ytK8LqCw4owtTv4wQA, close 4X4ErsjxQVsVkPvRMBTZcYtRbNdkR8S6CZrAVxvNYV16; move 10000 base units of Ahex9aF5iMSZwSfbSk8tpM7jReUh8iYf5VdMNdEi6XHd, close CKYreJY7abFfphzXhTb2fjsaU5eEXQn5Atc26G723DqQ; move 10 base units of 94UfHLU2h1ZdifYZxcxJujSRhbjpJqb7c5w64Af3nCZm, close FwEoswHpF413nzjMc8NWpjYLNxaovbZ4eRXmHJjpWu51; move 8 base units of E7ns6gPNxVPmMgKAgtjKhbpuMGTaiadkFPNA3hmLHGaw, close 3W9BVr85yLRNdF9UH9vAYAjmjV6Et96bRioF2L74CwSw; move 7 base units of BaCyr7wZBegkC5d4oUYBb1FQF6roN1vTRwVF7U5qNc5v, close 4hHjoDH2YjFnTQPvtvePdBVCHWBAqtAKpEqjxg3wgyTG
+sent 2/3 (392 bytes): move 5 base units of BKmWdxbXU4hdkML5cuu3dLgwDL3umsk1GxW8j5w6AApL, close 7osYKFj6R2ZdrFew5zaMu8K9868gwpFAdoqvu1i7Pk4H
+sent 3/3 (215 bytes): move 9436358120 lamports of SOL
+PASS A arrived
+PASS B arrived from a non-associated account
+PASS C arrived
+PASS D arrived minus the 5,000 fee
+PASS E arrived
+PASS H arrived
+PASS L arrived
+PASS F non-transferable stayed with the owner
+PASS G transfer hook stayed with the owner
+PASS I paused stayed with the owner
+PASS J frozen account stayed with the owner
+PASS K new accounts frozen stayed with the owner
+PASS A classic source account closed
+PASS C Token-2022 plain source account closed
+PASS D transfer fee source account closed
+PASS L delegate approved source account closed
+PASS B non-associated source account closed
+PASS owner's SOL fully moved (0 left)
+PASS destination received SOL (wrapped SOL, rents, the sweep)

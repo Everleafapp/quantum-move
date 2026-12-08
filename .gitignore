@@ -8,3 +8,4 @@ build/
 # Plans can name your addresses; keep them out of the repo.
 plans/
 *.psbt
+!runs/*.log
