@@ -68,6 +68,7 @@ What you get per step:
 | --- | --- | --- |
 | EVM | `request` (eth_sendTransaction shape) and `unsignedSerialized` (0x02…) | paste the request into a wallet, or give the raw bytes to a signer |
 | Solana | base64 unsigned transaction | sign within about a minute (its blockhash expires), or plan again |
+| Solana with tokens | `solana-legacy-batch`: several base64 unsigned transactions, token moves first, SOL last | sign and send them in order, within about a minute |
 | Starknet | `calls` (STRK and ETH `transfer`) | `account.execute(calls)` in starknet.js, or your wallet's send |
 | Bitcoin | PSBT (BIP-174) | load into your wallet or hardware signer, check, sign there |
 | EVM, your Safe | Safe Transaction Builder batch file (`*-safe-tx-builder.json`) | Safe app, Transaction Builder, "Upload a JSON file"; the owners review and sign |
@@ -129,7 +130,16 @@ quantum-resistant layer of its own on 2026-12-03 (not yet voted). Details, dated
 
 ## Limits
 
-- Moves native coins (and STRK/ETH on Starknet). Tokens (ERC-20, SPL, NFTs) are named in the notes but not built.
+- Moves native coins, STRK/ETH on Starknet, and SPL Token and Token-2022 balances on Solana. ERC-20 tokens and NFTs
+  are not built.
+- Solana tokens: each is moved with `TransferChecked` into the destination's associated token account (created when
+  missing; its rent is paid from the source), and source accounts the plan empties are closed so their rent goes to
+  the destination. Wrapped SOL is unwrapped to the destination. Not moved, with a note saying why: frozen accounts,
+  paused mints, non-transferable tokens, mints with a transfer hook (it needs extra accounts this planner does not
+  resolve), and mints whose new accounts start frozen when the destination has no account for them yet. Transfer
+  fees and a mint's permanent delegate are listed as notes. Confidential (encrypted) balances are not moved.
+  Tested end to end on a local validator (`scripts/e2e-solana-tokens-local.sh`, run in
+  [runs/2026-12-08-solana-tokens.log](runs/2026-12-08-solana-tokens.log)).
 - Hidden Bitcoin coins are listed in the plan; the PSBT covers the exposed ones.
 - The EVM fee reserve is a worst case (2 × base fee + tip); what isn't used stays in the source address.
 - The dead man's switch is a [design](docs/DEAD-MANS-SWITCH.md), not code.

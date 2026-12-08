@@ -5,6 +5,6 @@
  *   import { scanAll, planMoves, buildUnsigned } from "@everleaf/quantum-move";
  *   import { planMoves } from "@everleaf/quantum-move/core";   // browser-safe part only
  */
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 export * from "./core/index.js";
 export * from "./scan/index.js";

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 (2026-12-08)
+
+- Solana: SPL Token and Token-2022 balances are planned and built, not only named. Scans use quantum-kit 0.3.0's
+  token accounts. The build step makes a `solana-legacy-batch` payload: token transactions first (create the
+  destination's associated token account when missing, `TransferChecked`, close the emptied source account), packed
+  under 1,232 bytes each, then the SOL move with the fees and new-account rent taken off.
+- Not moved, with a note: frozen accounts, paused mints, non-transferable tokens, transfer-hook mints, and mints whose
+  new accounts start frozen when the destination has no account yet (or has a frozen one). Transfer fees and
+  permanent delegates are listed as notes. Wrapped SOL is unwrapped to the destination.
+- `core` exports the token builder (`buildSolanaTokenMoves`, `associatedTokenAddress`, ...), browser-safe.
+- Tests: associated-address and curve-check vectors, message layout, packing, notes; and an end-to-end run on a
+  local validator with both token programs (`scripts/e2e-solana-tokens-local.sh`, log in `runs/`).
+- quantum-kit pinned to 0.3.0 (`6d89b8b`).
+
 ## 0.2.0 (2026-12-07)
 
 **Safety fix.** 0.1.0 accepted any address as the "safe place", including a Leaf Vault address on a chain where no

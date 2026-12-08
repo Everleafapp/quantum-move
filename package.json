@@ -1,6 +1,6 @@
 {
   "name": "@everleaf/quantum-move",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Find which of your keys are exposed on-chain (EVM, Solana, Bitcoin, Starknet) and plan the moves to safe places, as unsigned transactions and PSBTs.",
   "keywords": [
@@ -60,7 +60,7 @@
     "node": ">=20.19"
   },
   "dependencies": {
-    "@everleaf/quantum-kit": "github:Everleafapp/quantum-kit#54d7d88a6d6582d67f5f2bdcd2885fb2c31ac145",
+    "@everleaf/quantum-kit": "github:Everleafapp/quantum-kit#6d89b8b27522647024ba7b27179d09a99f83e007",
     "@noble/hashes": "2.4.0",
     "@scure/base": "2.4.0",
     "bitcoin-quantum-tools": "github:Everleafapp/bitcoin-quantum-tools#99ae22ce9bad93a14e9e2e4bde77db6be5da712e"
